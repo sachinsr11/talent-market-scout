@@ -47,14 +47,22 @@ st.caption("Turns a hiring request into an evidence-backed market brief.")
 
 # --- Inputs (shown only before a run starts) ---
 if st.session_state.pending is None and st.session_state.result is None:
-    role = st.text_input("Role", value="Data Analyst")
-    location = st.text_input("Location", value="Bangalore")
+    request = st.text_area(
+        "Hiring request",
+        value="Data Analyst in Bangalore",
+        height=110,
+        placeholder="e.g. I need a senior backend engineer in Berlin, remote OK, salary in EUR",
+        help=(
+            "Write it naturally. The agent extracts role, location, seniority, remote "
+            "and currency - and asks if anything is ambiguous."
+        ),
+    )
     approve_plan = st.checkbox("Approve the search plan before fetching")
-    if st.button("Run", type="primary"):
+    if st.button("Run", type="primary", disabled=not request.strip()):
         try:
             with st.spinner("Working..."):
                 result = graph.invoke(
-                    {"request": f"{role} in {location}", "approve_plan": approve_plan},
+                    {"request": request, "approve_plan": approve_plan},
                     _config(),
                     version="v2",
                 )
