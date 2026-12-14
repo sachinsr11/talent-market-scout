@@ -29,6 +29,8 @@ if "pending" not in st.session_state:
     st.session_state.pending = None  # the current interrupt payload, if paused
 if "result" not in st.session_state:
     st.session_state.result = None  # the final state, once the run finishes
+if "response_key" not in st.session_state:
+    st.session_state.response_key = 0  # fresh answer box for each clarification round
 
 
 def _config():
@@ -81,12 +83,16 @@ if st.session_state.pending is not None:
         st.write("Proposed search plan:")
         st.json(payload["plan"])
         st.caption(payload.get("message", "Type 'ok' to approve, or a JSON object of edits."))
-        response = st.text_area("Response", key="response", height=90)
+        response = st.text_area(
+            "Response", key=f"response_{st.session_state.response_key}", height=90
+        )
     else:
         questions = payload if isinstance(payload, list) else [str(payload)]
-        for q in questions:
-            st.markdown(f"- {q}")
-        response = st.text_area("Your answers", key="response", height=90)
+        for i, q in enumerate(questions, 1):
+            st.markdown(f"{i}. {q}")
+        response = st.text_area(
+            "Your answers", key=f"response_{st.session_state.response_key}", height=90
+        )
 
     if st.button("Submit", type="primary"):
         try:
@@ -95,6 +101,7 @@ if st.session_state.pending is not None:
             st.session_state.pending = result.interrupts[0].value if result.interrupts else None
             if st.session_state.pending is None:
                 st.session_state.result = result.value
+            st.session_state.response_key += 1  # empty answer box for the next round
             st.rerun()
         except Exception as e:  # noqa: BLE001
             st.error(f"Resume failed: {e}")
