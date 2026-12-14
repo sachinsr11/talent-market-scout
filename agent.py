@@ -74,19 +74,35 @@ class State(TypedDict, total=False):
 
 def intake_node(state: State) -> dict:
     log("intake", "parsing the request")
-    prompt = state["request"]
+    request = state["request"]
     answers = state.get("clarification_answers")
+    system = (
+        "Extract a structured hiring request. If the role is ambiguous (e.g. 'Engineer' "
+        "could be software/civil/mechanical) or the location is vague (e.g. 'Texas' could "
+        "be a state or a city), set is_clear=false and write 1-3 short clarifying questions."
+    )
     if answers:
-        prompt += f"\n\nClarifications the user gave: {answers}"
+        questions = state.get("clarification_questions") or []
+        asked = "\n".join(f"- {q}" for q in questions) or "- (no questions recorded)"
+        log("intake", f"using clarifications: {answers!r}")
+        prompt = (
+            f"Original request: {request}\n\n"
+            f"Questions the user was asked:\n{asked}\n\n"
+            f"The user's answers:\n{answers}\n\n"
+            "Rewrite the request using these answers. They are more specific than the "
+            "original wording, so use them to set the role and location."
+        )
+        system += (
+            " The user has already answered the clarifying questions. Merge their answers "
+            "into role and location, set is_clear=true, and return questions=[]."
+        )
+    else:
+        prompt = request
 
     parsed = invoke_structured(
         ParsedRequest,
         [
-            SystemMessage(
-                "Extract a structured hiring request. If the role is ambiguous (e.g. 'Engineer' "
-                "could be software/civil/mechanical) or the location is vague (e.g. 'Texas' could "
-                "be a state or a city), set is_clear=false and write 1-3 short clarifying questions."
-            ),
+            SystemMessage(system),
             HumanMessage(prompt),
         ]
     )

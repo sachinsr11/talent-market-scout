@@ -81,12 +81,12 @@ if st.session_state.pending is not None:
         st.write("Proposed search plan:")
         st.json(payload["plan"])
         st.caption(payload.get("message", "Type 'ok' to approve, or a JSON object of edits."))
-        response = st.text_input("Response", key="response")
+        response = st.text_area("Response", key="response", height=90)
     else:
         questions = payload if isinstance(payload, list) else [str(payload)]
         for q in questions:
             st.markdown(f"- {q}")
-        response = st.text_input("Your answers", key="response")
+        response = st.text_area("Your answers", key="response", height=90)
 
     if st.button("Submit", type="primary"):
         try:
