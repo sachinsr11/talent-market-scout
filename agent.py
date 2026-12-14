@@ -56,7 +56,6 @@ class State(TypedDict, total=False):
     is_clear: bool
     clarification_questions: list[str]
     clarification_answers: str
-    clarify_rounds: int
     # options
     approve_plan: bool
     # search
@@ -94,10 +93,8 @@ def intake_node(state: State) -> dict:
             "original wording, so use them to set the role and location."
         )
         system += (
-            " The user has already answered clarifying questions. Merge their answers into "
-            "role and location. If the answers are specific enough, set is_clear=true and "
-            "return questions=[]. If they are still vague, keep is_clear=false and ask 1-3 "
-            "sharper questions that resolve the remaining ambiguity."
+            " The user has already answered the clarifying questions. Merge their answers "
+            "into role and location, set is_clear=true, and return questions=[]."
         )
     else:
         prompt = request
@@ -125,13 +122,9 @@ def intake_node(state: State) -> dict:
 def clarify_node(state: State) -> dict:
     """Pause the graph and ask the user 1-3 questions. Contains only the interrupt."""
     questions = state["clarification_questions"]
-    round_no = state.get("clarify_rounds", 0) + 1
-    log("clarify", f"round {round_no}: pausing to ask {len(questions)} question(s)")
+    log("clarify", f"pausing to ask {len(questions)} question(s)")
     answers = interrupt(questions)  # graph freezes; resumes with Command(resume=...)
-    return {
-        "clarification_answers": answers,
-        "clarify_rounds": round_no,
-    }
+    return {"clarification_answers": answers}
 
 
 def recall_preferences_node(state: State) -> dict:
@@ -403,12 +396,9 @@ def remember_preferences_node(state: State) -> dict:
 
 
 def route_after_intake(state: State) -> str:
-    if state.get("is_clear", True):
-        return "plan_search"
-    # Ask at most twice, so an unhelpful answer can't trap the run in a loop.
-    if state.get("clarify_rounds", 0) < 2:
+    # Ask only if the request is unclear AND we haven't already asked.
+    if not state.get("is_clear", True) and not state.get("clarification_answers"):
         return "clarify"
-    log("intake", "still unclear after 2 rounds - proceeding with the broad request")
     return "plan_search"
 
 
