@@ -134,7 +134,11 @@ def plan_search_node(state: State) -> dict:
     plan = invoke_structured(
         SearchPlan,
         [
-            SystemMessage("Draft a search plan for a job-market analysis."),
+            SystemMessage(
+                "Draft a search plan for a job-market analysis. Return the actual values "
+                "(title_variants, location, max_days_old, target_postings) as one JSON object - "
+                "not a JSON schema or a 'description'/'properties' wrapper."
+            ),
             HumanMessage(
                 f"Role: {state['role']}\nLocation: {state['location']}\n"
                 f"Seniority: {state.get('seniority') or 'any'}\nRemote: {state.get('remote') or 'any'}"
