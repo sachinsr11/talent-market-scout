@@ -1,0 +1,44 @@
+{
+  "summary": "Austin\u2019s software engineering market shows strong activity with 50 new postings in the past month, driven by major tech firms such as Elastic and Oracle. Compensation is anchored around a median of $188k, with the central 50% earning between $142.5k and $215k.",
+  "insights": [
+    {
+      "finding": "50 software engineer postings posted in the last 30 days",
+      "confidence": "high",
+      "postings_count": 50
+    },
+    {
+      "finding": "Top employers (Elastic, Oracle, Procore, IBM, Jobot) account for a significant share of openings",
+      "confidence": "medium",
+      "postings_count": 5
+    },
+    {
+      "finding": "Median compensation is $188,000 with the middle 50% earning $142,500\u2011$215,000",
+      "confidence": "high",
+      "postings_count": 50
+    },
+    {
+      "finding": "Elasticsearch is the most requested skill, appearing in 8 postings",
+      "confidence": "high",
+      "postings_count": 8
+    },
+    {
+      "finding": "AI skills appear in 4 postings, indicating growing interest in machine\u2011learning projects",
+      "confidence": "medium",
+      "postings_count": 4
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": "$142,500 - $215,000",
+    "top_skills": [
+      "elasticsearch",
+      "ai",
+      "full-stack development",
+      "java",
+      "fintech"
+    ]
+  },
+  "hiring_outlook": "competitive",
+  "outlook_reason": "The volume of 50 recent postings and a wide salary range indicate a competitive hiring environment, though demand is not scarce.",
+  "run_notes": "Questions asked: Which engineering discipline are you looking for (e.g., software, civil, mechanical)?; Do you mean Texas the state or a specific city within Texas?\nAnswers given: Software Engineer, Austin\nPostings analysed: 50\nSearch broaden retries: 0\nAssumptions: salaries treated as annual; skills come from title + description snippet; country and currency inferred from location when not specified."
+}

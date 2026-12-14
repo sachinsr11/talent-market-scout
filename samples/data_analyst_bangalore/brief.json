@@ -1,0 +1,49 @@
+{
+  "summary": "The Bangalore Data Analyst market is active, with 50 postings in the past 30 days across several prominent employers. Salary information is absent from all listings, highlighting low compensation transparency.",
+  "insights": [
+    {
+      "finding": "There are 50 Data Analyst postings in Bangalore within the last 30 days",
+      "confidence": "high",
+      "postings_count": 50
+    },
+    {
+      "finding": "No postings disclose compensation (0% salary transparency)",
+      "confidence": "high",
+      "postings_count": 0
+    },
+    {
+      "finding": "Top employers hiring Data Analysts include Eurofins GSC IT DC, Smiths Detection, Target, Cisco, and Euromonitor",
+      "confidence": "medium",
+      "postings_count": 5
+    },
+    {
+      "finding": "AI skill appears in 5 postings, the most frequently mentioned skill",
+      "confidence": "high",
+      "postings_count": 5
+    },
+    {
+      "finding": "Data analytics skill appears in 4 postings",
+      "confidence": "high",
+      "postings_count": 4
+    },
+    {
+      "finding": "Analytics skill appears in 4 postings",
+      "confidence": "high",
+      "postings_count": 4
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": "Salary not disclosed in postings",
+    "top_skills": [
+      "ai",
+      "data analytics",
+      "analytics",
+      "data analysis",
+      "reporting"
+    ]
+  },
+  "hiring_outlook": "favourable",
+  "outlook_reason": "Strong posting volume (50 recent jobs) and multiple leading employers signal robust demand, making the hiring outlook favourable despite the lack of salary disclosure.",
+  "run_notes": "Questions asked: none\nAnswers given: n/a\nPostings analysed: 50\nSearch broaden retries: 0\nAssumptions: salaries treated as annual; skills come from title + description snippet; country and currency inferred from location when not specified."
+}
