@@ -8,6 +8,8 @@ Built as an explicit `StateGraph` with typed state, a clarifying pause (`interru
 `Command(resume=...)`), tool calling against the real Adzuna jobs API, and Pydantic structured
 output.
 
+**Live app:** https://talent-market-scout-joveo123.streamlit.app/
+
 ## Setup
 
 1. Install Python 3.10+ and the dependencies:
@@ -21,7 +23,8 @@ output.
    - `GROQ_API_KEY` — from https://console.groq.com
    - `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` — from https://developer.adzuna.com (free)
 
-3. (Optional) set `GROQ_MODEL`. The default is `openai/gpt-oss-120b`.
+3. (Optional) set `GROQ_MODEL` (default `openai/gpt-oss-120b`) and `GROQ_FALLBACK_MODEL`
+   (e.g. `openai/gpt-oss-20b`) for malformed-output or rate-limit fallback.
 
 ## Run
 
@@ -59,7 +62,7 @@ streamlit run app.py
 
 A small web UI that runs the agent and handles both pauses (clarify and plan approval) in the
 browser. The in-memory checkpointer means a paused run is tied to the running Streamlit process,
-which is fine for local use.
+so resume it before the app restarts; that's fine for a demo but not durable.
 
 ### Deploying to Streamlit Community Cloud
 
@@ -70,10 +73,14 @@ which is fine for local use.
 
    ```toml
    GROQ_API_KEY = "gsk_..."
-   GROQ_MODEL = "openai/gpt-oss-20b"
+   GROQ_MODEL = "openai/gpt-oss-120b"
+   GROQ_FALLBACK_MODEL = "openai/gpt-oss-20b"
    ADZUNA_APP_ID = "..."
    ADZUNA_APP_KEY = "..."
    ```
+
+   If you hit Groq's free-tier TPM limits on the 120b model, use `openai/gpt-oss-20b` for
+   `GROQ_MODEL` instead.
 
 4. Deploy. `config.py` copies these secrets into the environment, so the code runs unchanged.
 

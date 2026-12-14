@@ -1,5 +1,7 @@
 # Talent Market Scout Agent — Write-up
 
+**Live app:** https://talent-market-scout-joveo123.streamlit.app/
+
 ## Architecture
 
 The agent is an explicit LangGraph `StateGraph` with a typed `State` (a `TypedDict`) that can be
@@ -28,7 +30,7 @@ Two design choices worth calling out:
 
 - The `clarify` node is a single `interrupt(questions)` call. When the request is ambiguous
   ("Engineer, Texas") the graph pauses; `run.py` prints the questions and resumes with
-  `Command(resume=answers)` on the same `thread_id`, so the `MemorySaver` checkpointer restores
+  `Command(resume=answers)` on the same `thread_id`, so the `InMemorySaver` checkpointer restores
   state and the run continues from the same node. The guard `not is_clear and not
   clarification_answers` prevents an infinite loop.
 - A second `approve_plan` pause (opt-in via `--approve-plan`) lets the user approve or edit the
@@ -51,9 +53,11 @@ namespace could later hold more preferences.
   jobs (uncommon in Adzuna) would be misread as annual.
 - **Country/currency inference** from location is a heuristic and can be wrong for edge cases.
 - **In-memory checkpointer** means a paused run can't survive a process restart (fine for the CLI
-  and local Streamlit demo).
+  and the deployed Streamlit app, but not for long-running sessions).
 
 ## What's next
 
-Parallel batch analysis of >200 postings with LangGraph's `Send` API, a durable `SqliteSaver`
-checkpointer for the pause, and deploying the Streamlit UI for a shareable link.
+Parallel batch analysis of >200 postings with LangGraph's `Send` API, and a durable
+`SqliteSaver` checkpointer so paused runs survive a process restart. The Streamlit UI is already
+deployed (link above); next I'd add a small evaluation set of hiring requests to test routing and
+brief quality, and let the Store remember more preference types (e.g. remote/on-site).
