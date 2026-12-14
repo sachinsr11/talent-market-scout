@@ -10,10 +10,9 @@ import time
 from pathlib import Path
 
 import requests
-from dotenv import load_dotenv
 from langchain_core.tools import tool
 
-load_dotenv()
+import config  # noqa: F401 - loads .env or Streamlit secrets into os.environ
 
 RESULTS_PER_PAGE = 50
 

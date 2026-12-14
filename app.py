@@ -4,12 +4,9 @@ Run with:  streamlit run app.py
 """
 
 import streamlit as st
-from dotenv import load_dotenv
 from langgraph.types import Command
 
 from agent import build_graph
-
-load_dotenv()
 
 st.set_page_config(page_title="Talent Market Scout", page_icon="🎯", layout="wide")
 

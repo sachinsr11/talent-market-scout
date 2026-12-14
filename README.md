@@ -61,6 +61,22 @@ A small web UI that runs the agent and handles both pauses (clarify and plan app
 browser. The in-memory checkpointer means a paused run is tied to the running Streamlit process,
 which is fine for local use.
 
+### Deploying to Streamlit Community Cloud
+
+1. Push this repo to GitHub (it already is) and sign in at https://share.streamlit.io with your
+   GitHub account.
+2. "New app" → select this repository → branch `main` → main file path `app.py`.
+3. In the app's **Settings → Secrets**, add your keys as TOML (no `.env` needed):
+
+   ```toml
+   GROQ_API_KEY = "gsk_..."
+   GROQ_MODEL = "openai/gpt-oss-20b"
+   ADZUNA_APP_ID = "..."
+   ADZUNA_APP_KEY = "..."
+   ```
+
+4. Deploy. `config.py` copies these secrets into the environment, so the code runs unchanged.
+
 ## How it works
 
 ```
@@ -89,6 +105,7 @@ START -> intake -> recall_preferences -> (clarify?) -> plan_search -> (approve p
 | File | Purpose |
 | --- | --- |
 | `llm.py` | Creates the Groq model |
+| `config.py` | Loads `.env` (local) or Streamlit secrets (cloud) |
 | `models.py` | Pydantic schemas |
 | `tools.py` | Adzuna `search_jobs` tool |
 | `agent.py` | State, nodes, routing, graph |

@@ -3,10 +3,8 @@
 import os
 import time
 
-from dotenv import load_dotenv
+import config  # noqa: F401 - loads .env or Streamlit secrets into os.environ
 from langchain_groq import ChatGroq
-
-load_dotenv()
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 
