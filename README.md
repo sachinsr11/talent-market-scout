@@ -34,6 +34,9 @@ python run.py --role "Engineer" --location "Texas"
 
 # Optional: also pause to approve/edit the search plan before fetching
 python run.py --role "Data Analyst" --location "Bangalore" --approve-plan
+
+# Optional: set a currency preference (remembered across runs via the Store)
+python run.py --role "Data Analyst" --location "Bangalore" --currency USD
 ```
 
 When the request is ambiguous the agent pauses, prints 1-3 questions, waits for your answers,
@@ -61,10 +64,12 @@ which is fine for local use.
 ## How it works
 
 ```
-START -> intake -> (clarify?) -> plan_search -> (approve plan?) -> fetch_postings -> (broaden?) -> analyze -> write_brief -> END
+START -> intake -> recall_preferences -> (clarify?) -> plan_search -> (approve plan?) -> fetch_postings -> (broaden?) -> analyze -> write_brief -> remember_preferences -> END
 ```
 
 - **intake** extracts role/location/seniority/remote/currency with structured output.
+- **recall_preferences** reads a saved currency from the long-term `Store` (applied only if the
+  request didn't specify one).
 - **clarify** pauses via `interrupt()` if the request is unclear; `run.py` resumes with
   `Command(resume=...)` using the same `thread_id` (the `InMemorySaver` checkpointer keeps state).
 - **approve_plan** (optional, `--approve-plan`) adds a second pause so you can approve or edit the
@@ -76,6 +81,8 @@ START -> intake -> (clarify?) -> plan_search -> (approve plan?) -> fetch_posting
 - **analyze** extracts skills with the LLM (batched), and computes demand and compensation
   (median, middle 50%, pay-disclosure share) in code so every number traces back to real postings.
 - **write_brief** produces the final structured brief with Pydantic.
+- **remember_preferences** persists an explicitly-requested currency to the `Store` for the next
+  run (SQLite-backed, so it survives across CLI runs).
 
 ## Files
 

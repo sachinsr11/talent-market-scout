@@ -6,14 +6,18 @@ update (only the keys it changed). Edges decide which node runs next.
 
 import datetime
 import json
+import sqlite3
 import statistics
 from collections import Counter
+from pathlib import Path
 from typing import TypedDict
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from langgraph.config import get_store
 from langgraph.graph import END, START, StateGraph
+from langgraph.store.sqlite import SqliteStore
 from langgraph.types import interrupt
 
 import models
@@ -48,6 +52,7 @@ class State(TypedDict, total=False):
     seniority: str | None
     remote: str | None
     currency: str | None
+    currency_explicit: bool
     is_clear: bool
     clarification_questions: list[str]
     clarification_answers: str
@@ -92,6 +97,7 @@ def intake_node(state: State) -> dict:
         "seniority": parsed.seniority,
         "remote": parsed.remote,
         "currency": parsed.currency,
+        "currency_explicit": parsed.currency is not None,
         "is_clear": parsed.is_clear,
         "clarification_questions": parsed.questions,
     }
@@ -103,6 +109,24 @@ def clarify_node(state: State) -> dict:
     log("clarify", f"pausing to ask {len(questions)} question(s)")
     answers = interrupt(questions)  # graph freezes; resumes with Command(resume=...)
     return {"clarification_answers": answers}
+
+
+def recall_preferences_node(state: State) -> dict:
+    """Read a saved currency preference from the long-term Store.
+
+    Only applies it when the user did not already specify a currency in this request.
+    """
+    if state.get("currency"):
+        return {}
+    try:
+        item = get_store().get(("user", "preferences"), "currency")
+    except Exception as e:  # noqa: BLE001 - memory is best-effort
+        log("memory", f"could not read store: {e}")
+        return {}
+    if item and item.value.get("currency"):
+        log("memory", f"recalled saved currency {item.value['currency']!r}")
+        return {"currency": item.value["currency"]}
+    return {}
 
 
 def plan_search_node(state: State) -> dict:
@@ -333,6 +357,21 @@ def write_brief_node(state: State) -> dict:
     return {"brief": brief}
 
 
+def remember_preferences_node(state: State) -> dict:
+    """Persist an explicitly-requested currency to the Store for future runs."""
+    if not state.get("currency_explicit"):
+        return {}
+    currency = state.get("currency")
+    if not currency:
+        return {}
+    try:
+        get_store().put(("user", "preferences"), "currency", {"currency": currency})
+        log("memory", f"saved currency preference {currency!r}")
+    except Exception as e:  # noqa: BLE001 - memory is best-effort
+        log("memory", f"could not write store: {e}")
+    return {}
+
+
 # --- Routing decisions (the two required conditional edges) ---
 
 
@@ -387,10 +426,21 @@ def _checkpointer() -> InMemorySaver:
     )
 
 
+def _store() -> SqliteStore:
+    """Persistent SQLite store for long-term memory across CLI runs."""
+    db = Path(__file__).parent / ".cache" / "store.db"
+    db.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db), check_same_thread=False, isolation_level=None)
+    store = SqliteStore(conn)
+    store.setup()
+    return store
+
+
 def build_graph():
     graph = StateGraph(State)
 
     graph.add_node("intake", intake_node)
+    graph.add_node("recall_preferences", recall_preferences_node)
     graph.add_node("clarify", clarify_node)
     graph.add_node("plan_search", plan_search_node)
     graph.add_node("approve_plan", approve_plan_node)
@@ -398,15 +448,18 @@ def build_graph():
     graph.add_node("broaden", broaden_node)
     graph.add_node("analyze", analyze_node)
     graph.add_node("write_brief", write_brief_node)
+    graph.add_node("remember_preferences", remember_preferences_node)
 
     graph.add_edge(START, "intake")
-    graph.add_conditional_edges("intake", route_after_intake)
+    graph.add_edge("intake", "recall_preferences")
+    graph.add_conditional_edges("recall_preferences", route_after_intake)
     graph.add_edge("clarify", "intake")
     graph.add_conditional_edges("plan_search", route_after_plan)
     graph.add_edge("approve_plan", "fetch_postings")
     graph.add_conditional_edges("fetch_postings", route_after_fetch)
     graph.add_edge("broaden", "fetch_postings")
     graph.add_edge("analyze", "write_brief")
-    graph.add_edge("write_brief", END)
+    graph.add_edge("write_brief", "remember_preferences")
+    graph.add_edge("remember_preferences", END)
 
-    return graph.compile(checkpointer=_checkpointer())
+    return graph.compile(checkpointer=_checkpointer(), store=_store())

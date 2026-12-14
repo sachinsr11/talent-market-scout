@@ -73,6 +73,7 @@ def main() -> None:
     parser.add_argument("--location", required=True, help="e.g. 'Bangalore'")
     parser.add_argument("--seniority", default=None)
     parser.add_argument("--remote", default=None)
+    parser.add_argument("--currency", default=None, help="currency preference, e.g. 'USD' (remembered across runs)")
     parser.add_argument("--approve-plan", action="store_true", help="pause to approve/edit the search plan before fetching")
     parser.add_argument("--run-name", default=None, help="folder name under samples/")
     args = parser.parse_args()
@@ -82,6 +83,8 @@ def main() -> None:
         request += f", {args.seniority}"
     if args.remote:
         request += f", {args.remote}"
+    if args.currency:
+        request += f", salary in {args.currency}"
 
     graph = build_graph()
     run_name = args.run_name or f"{args.role}_{args.location}".replace(" ", "_").lower()
